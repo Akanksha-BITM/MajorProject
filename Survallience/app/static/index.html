@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sentinel AI — Surveillance Command Center</title>
+  <meta name="description" content="Real-time AI-powered surveillance dashboard for suspicious activity detection and threat monitoring." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Header ────────────────────────────────────────────────── -->
+  <header id="main-header">
+    <div class="header-left">
+      <div class="logo">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <span>SENTINEL <strong>AI</strong></span>
+      </div>
+      <div class="header-divider"></div>
+      <span class="system-label">COMMAND CENTER</span>
+    </div>
+    <div class="header-center">
+      <div id="clock" class="clock"></div>
+    </div>
+    <div class="header-right">
+      <div id="threat-badge" class="threat-badge threat-low">
+        <span class="threat-dot"></span>
+        <span id="threat-label">THREAT: LOW</span>
+      </div>
+      <div id="conn-badge" class="conn-badge offline">
+        <span class="conn-dot"></span>
+        <span id="conn-label">CONNECTING</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main Grid ─────────────────────────────────────────────── -->
+  <main id="app-main">
+
+    <!-- Left: Video + Stats Row -->
+    <section class="left-col">
+
+      <!-- Video Feed -->
+      <div class="video-card">
+        <!-- HUD corners -->
+        <div class="hud-corner hud-tl"></div>
+        <div class="hud-corner hud-tr"></div>
+        <div class="hud-corner hud-bl"></div>
+        <div class="hud-corner hud-br"></div>
+
+        <img id="video-feed" src="/video_feed" alt="Live Surveillance Feed" class="video-feed" />
+
+        <!-- Scan line overlay -->
+        <div class="scan-overlay"></div>
+
+        <!-- Feed info bar -->
+        <div class="feed-info">
+          <span class="feed-tag">
+            <span class="rec-dot"></span>
+            REC
+          </span>
+          <span class="feed-cam">CAM-01 · MAIN ENTRANCE</span>
+          <span id="fps-counter" class="feed-fps">— FPS</span>
+        </div>
+
+        <!-- Detection overlay box (shown when fight detected) -->
+        <div id="detection-box" class="detection-box hidden">
+          <span>⚠ FIGHT DETECTED</span>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="stats-row">
+        <div class="stat-card" id="card-total">
+          <div class="stat-icon stat-icon-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/></svg>
+          </div>
+          <div class="stat-info">
+            <div id="stat-total" class="stat-value">0</div>
+            <div class="stat-label">Total Events</div>
+          </div>
+        </div>
+        <div class="stat-card" id="card-threats">
+          <div class="stat-icon stat-icon-red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div class="stat-info">
+            <div id="stat-threats" class="stat-value text-red">0</div>
+            <div class="stat-label">Fight Alerts</div>
+          </div>
+        </div>
+        <div class="stat-card" id="card-normal">
+          <div class="stat-icon stat-icon-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="stat-info">
+            <div id="stat-normal" class="stat-value text-green">0</div>
+            <div class="stat-label">Normal Activity</div>
+          </div>
+        </div>
+        <div class="stat-card" id="card-uptime">
+          <div class="stat-icon stat-icon-cyan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-info">
+            <div id="stat-uptime" class="stat-value text-cyan">00:00</div>
+            <div class="stat-label">Uptime</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Right: Sidebar -->
+    <aside class="right-col">
+
+      <!-- Threat Meter -->
+      <div class="panel threat-panel">
+        <div class="panel-header">
+          <span class="panel-title">Threat Level</span>
+          <span id="threat-pct" class="panel-badge">0%</span>
+        </div>
+        <div class="threat-bar-track">
+          <div id="threat-bar" class="threat-bar-fill"></div>
+        </div>
+        <div class="threat-labels">
+          <span>LOW</span><span>MED</span><span>HIGH</span><span>CRITICAL</span>
+        </div>
+      </div>
+
+      <!-- Activity Log -->
+      <div class="panel log-panel">
+        <div class="panel-header">
+          <span class="panel-title">Activity Log</span>
+          <button id="clear-btn" class="clear-btn" title="Clear log">✕ Clear</button>
+        </div>
+        <div id="alert-list" class="alert-list">
+          <div class="alert-item alert-system">
+            <div class="alert-row">
+              <span class="alert-type">SYSTEM</span>
+              <span class="alert-time">NOW</span>
+            </div>
+            <div class="alert-msg">Monitoring started. Scanning for suspicious activity...</div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
